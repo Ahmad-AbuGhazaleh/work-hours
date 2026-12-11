@@ -26,7 +26,7 @@ app.setAppUserModelId(APP_ID); // lets Windows show this app's notifications
 
 // Window size/position and mode survive restarts.
 const PREFS = path.join(app.getPath("userData"), "window.json");
-let prefs = {mode: "full"};
+let prefs = {mode: "full", onTop: true}; // on top of other apps unless turned off in the tray menu
 try {prefs = {...prefs, ...JSON.parse(fs.readFileSync(PREFS, "utf8"))};} catch (e) { }
 const savePrefs = () => {try {fs.writeFileSync(PREFS, JSON.stringify(prefs));} catch (e) { } };
 
@@ -230,6 +230,10 @@ function peek(on) {
 // Floating means "the way it was": docked tab if it was docked when you opened the full window, else the bar.
 const floatMode = () => (prefs.floatAs === "tab" ? "tab" : "mini");
 
+// Above all other apps (the floating bar always; the full window unless turned off). Windows can drop this
+// after a hide / minimize, so it's set again whenever the window comes back or loses focus.
+function keepOnTop() {if (win && !win.isDestroyed()) win.setAlwaysOnTop(prefs.mode !== "full" || !!prefs.onTop, "screen-saver");}
+
 function applyMode(mode, move = true) {
     if (mode === "full" && prefs.mode !== "full") prefs.floatAs = prefs.mode === "tab" ? "tab" : "mini";
     if (peeking && mode !== "tab") {peeking = false; win.setMinimumSize(...MIN.tab); win.setBounds(tabBounds());} // so the bar opens next to the tab
@@ -243,7 +247,7 @@ function applyMode(mode, move = true) {
     win.setMinimumSize(...(floating ? MIN.tab : MIN[mode]));
     win.setResizable(!floating);
     if (move) placeAt(boundsFor(mode));
-    win.setAlwaysOnTop(floating || !!prefs.onTop, "floating");
+    keepOnTop();
     win.webContents.send("mode", mode, (prefs.tab || {}).side || "right");
     syncShape();
     updateTray();
@@ -420,6 +424,7 @@ app.whenReady().then(() => {
         if (skin && !skin.isDestroyed() && skin.isVisible()) skin.webContents.send("skin", {side: previewSide || (prefs.tab || {}).side || "right", ...skinInfo});
     });
     for (const ev of ["hide", "show", "minimize", "restore"]) win.on(ev, () => syncShape());
+    for (const ev of ["show", "restore", "blur"]) win.on(ev, keepOnTop);
     ipcMain.on("peekNow", () => {if (prefs.mode === "tab" && !peeking) peek(true);}); // clicked the tab: open it like hovering
     setInterval(watchHover, 80);
     ipcMain.on("hide", () => win.hide());

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <!-- dark tile, like the app's panels -->
+    <rect x="8" y="8" width="496" height="496" rx="112" fill="#16181b" stroke="#2a2e34" stroke-width="8" />
+    <!-- progress ring: track + green arc (about 70%), starting at the top like the Today timer -->
+    <circle cx="256" cy="256" r="150" fill="none" stroke="#26292e" stroke-width="44" />
+    <circle cx="256" cy="256" r="150" fill="none" stroke="#3ecf8e" stroke-width="44" stroke-linecap="round"
+        stroke-dasharray="660 943" transform="rotate(-90 256 256)" />
+    <!-- clock hands -->
+    <path d="M256 168v88l58 38" fill="none" stroke="#ececee" stroke-width="30" stroke-linecap="round"
+        stroke-linejoin="round" />
+</svg>

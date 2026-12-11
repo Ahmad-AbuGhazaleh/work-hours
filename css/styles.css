@@ -1,0 +1,1902 @@
+/* Work Hours — calm, neutral theme. Green = work, amber = break.
+   Follows the system light/dark setting; the button next to the date can force one
+   (it sets data-theme on <html>). */
+:root {
+    --bg: #0e0f11;
+    --surface: #16181b;
+    --surface-2: #1d2024;
+    --line: #26292e;
+    --line-2: #33373e;
+    --text: #ececee;
+    --muted: #9a9fa6;
+    --faint: #62676f;
+    --work: #3ecf8e;
+    --work-soft: rgba(62, 207, 142, .08);
+    --brk: #f5a524;
+    --danger: #e5484d;
+    --on-accent: #06140d;
+    --shadow: rgba(0, 0, 0, .45);
+    --r: 14px;
+    color-scheme: dark;
+    accent-color: var(--work)
+}
+
+/* light: same roles, light values (system light mode unless forced dark, or forced light) */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme=dark]) {
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --surface-2: #eff1f4;
+        --line: #e3e6ea;
+        --line-2: #d3d7dd;
+        --text: #16181b;
+        --muted: #5c626a;
+        --faint: #8a9099;
+        --work: #12a46a;
+        --work-soft: rgba(18, 164, 106, .08);
+        --brk: #d48806;
+        --danger: #d93a3f;
+        --on-accent: #ffffff;
+        --shadow: rgba(20, 24, 32, .14);
+        color-scheme: light
+    }
+}
+
+:root[data-theme=light] {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #eff1f4;
+    --line: #e3e6ea;
+    --line-2: #d3d7dd;
+    --text: #16181b;
+    --muted: #5c626a;
+    --faint: #8a9099;
+    --work: #12a46a;
+    --work-soft: rgba(18, 164, 106, .08);
+    --brk: #d48806;
+    --danger: #d93a3f;
+    --on-accent: #ffffff;
+    --shadow: rgba(20, 24, 32, .14);
+    color-scheme: light
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 "Inter", system-ui, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased
+}
+
+/* no visible scrollbars (wheel/touchpad scrolling still works) */
+html,
+body {
+    scrollbar-width: none
+}
+
+::-webkit-scrollbar {
+    display: none
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit
+}
+
+button {
+    cursor: pointer
+}
+
+:focus-visible {
+    outline: 2px solid var(--work);
+    outline-offset: 2px
+}
+
+.hide {
+    display: none !important
+}
+
+svg.i {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: 0 0 auto
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.between {
+    justify-content: space-between
+}
+
+.muted {
+    color: var(--muted)
+}
+
+.faint {
+    color: var(--faint)
+}
+
+.ok {
+    color: var(--work);
+    font-weight: 600
+}
+
+.bad {
+    color: var(--brk);
+    font-weight: 600
+}
+
+.note {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.5
+}
+
+/* ---------- layout ---------- */
+.wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 14px 14px 96px
+}
+
+.date {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 4px 2px 12px
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 16px;
+    margin-bottom: 12px
+}
+
+.title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--faint)
+}
+
+/* collapsible sections (<details>) */
+.fold>summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    margin: -4px 0;
+    padding: 4px 0
+}
+
+.fold>summary::-webkit-details-marker {
+    display: none
+}
+
+.fold>summary .hint {
+    margin-left: auto
+}
+
+.fold>summary .chev {
+    width: 16px;
+    height: 16px;
+    color: var(--faint);
+    transition: transform .15s
+}
+
+.fold>summary .title+.chev {
+    margin-left: auto
+}
+
+.fold:not([open])>summary .chev {
+    transform: rotate(-90deg)
+}
+
+.fold[open]>summary {
+    margin-bottom: 10px
+}
+
+.fold>summary:hover .title,
+.fold>summary:hover .chev {
+    color: var(--text)
+}
+
+/* ---------- buttons & inputs ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    font-weight: 500;
+    font-size: 13px
+}
+
+.btn:hover {
+    border-color: var(--faint)
+}
+
+.btn svg {
+    width: 15px;
+    height: 15px
+}
+
+.btn.solid {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text)
+}
+
+.btn.danger:hover {
+    border-color: var(--danger);
+    color: var(--danger)
+}
+
+.btn:disabled {
+    opacity: .45;
+    cursor: default
+}
+
+input[type=text],
+input[type=number],
+select {
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    padding: 7px 10px;
+    outline: none
+}
+
+input[type=text]:focus,
+input[type=number]:focus,
+select:focus {
+    border-color: var(--work)
+}
+
+select {
+    cursor: pointer
+}
+
+.check {
+    width: 16px;
+    height: 16px;
+    margin: 0
+}
+
+/* segmented switch (plan picker) */
+.seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line)
+}
+
+.seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 7px
+}
+
+.seg button:hover {
+    color: var(--text)
+}
+
+.seg button.on {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--line-2)
+}
+
+.seg button.drop {
+    box-shadow: 0 0 0 2px var(--work)
+}
+
+.seg.locked {
+    opacity: .5;
+    pointer-events: none
+}
+
+/* ---------- today: timer ---------- */
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 16px
+}
+
+.ringwrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 14px auto 6px
+}
+
+.ring {
+    width: 220px;
+    height: 220px;
+    transform: rotate(-90deg)
+}
+
+.ring .track {
+    stroke: var(--line)
+}
+
+.ring .arc {
+    stroke: var(--st, var(--work));
+    transition: stroke-dashoffset .9s linear
+}
+
+
+
+.center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--surface-2)
+}
+
+.pill svg {
+    width: 13px;
+    height: 13px
+}
+
+.pill.work,
+.pill.brk {
+    color: var(--st, var(--work))
+}
+
+.count {
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    margin-top: 8px
+}
+
+.count.sm {
+    font-size: 36px
+}
+
+.under {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px
+}
+
+/* monthly goal line under the plan switch on Today */
+.monthhint {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+    margin: 10px 4px 0
+}
+
+.monthhint b {
+    color: var(--text);
+    font-weight: 600
+}
+
+
+.seglabel {
+    font-weight: 600;
+    font-size: 15px;
+    margin-top: 4px;
+    text-align: center
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-top: 16px
+}
+
+.stat {
+    padding: 10px 8px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    text-align: center
+}
+
+.stat .k {
+    font-size: 10.5px;
+    color: var(--faint);
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase
+}
+
+.stat .v {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+/* current task box */
+.taskbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 2px 6px 2px 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    color: var(--faint);
+    cursor: text
+}
+
+.taskbar:focus-within {
+    border-color: var(--work);
+    color: var(--work)
+}
+
+.task-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 14px;
+    padding: 9px 0;
+    text-overflow: ellipsis
+}
+
+.task-input::placeholder {
+    color: var(--faint)
+}
+
+.cta {
+    margin-top: 12px;
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--on-accent);
+    background: var(--work);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px
+}
+
+.cta:hover {
+    filter: brightness(1.08)
+}
+
+.cta svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor
+}
+
+.controls {
+    display: flex; /* buttons share the width evenly, whether 4 or 5 are shown */
+    gap: 4px;
+    width: 100%;
+    margin-top: 12px
+}
+
+.ctl {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500
+}
+
+.ctl .b {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    color: var(--text);
+    transition: border-color .15s
+}
+
+.ctl:hover .b {
+    border-color: var(--faint)
+}
+
+.ctl.primary .b {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text)
+}
+
+.ctl .b svg {
+    width: 19px;
+    height: 19px
+}
+
+/* ---------- tasks list ---------- */
+.taskday+.taskday {
+    margin-top: 12px
+}
+
+.taskday .dh {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 6px
+}
+
+.taskrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 13.5px;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: 9px
+}
+
+.taskrow:hover {
+    background: var(--surface-2)
+}
+
+.taskrow.on {
+    border-color: var(--work);
+    background: var(--work-soft)
+}
+
+.taskrow .tn {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.taskrow .tm {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums
+}
+
+/* ---------- intervals timeline ---------- */
+.tl {
+    list-style: none;
+    margin: 0;
+    padding: 0
+}
+
+.tl li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid transparent
+}
+
+.tl li+li {
+    margin-top: 2px
+}
+
+.tl li .ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+    background: var(--surface-2)
+}
+
+.tl li.work .ico {
+    color: var(--work)
+}
+
+.tl li.brk .ico {
+    color: var(--brk)
+}
+
+.tl li .ico svg {
+    width: 15px;
+    height: 15px
+}
+
+.tl .mid {
+    flex: 1;
+    min-width: 0
+}
+
+.tl .lab {
+    font-weight: 500;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.tl .tm {
+    font-size: 12px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums
+}
+
+.tl .mn {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums
+}
+
+.tl li.done {
+    opacity: .4
+}
+
+.tl li.done .lab {
+    text-decoration: line-through
+}
+
+.tl li.now {
+    background: var(--surface-2);
+    border-color: var(--line-2)
+}
+
+.tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--work);
+    color: var(--on-accent);
+    margin-left: 6px;
+    vertical-align: 1px
+}
+
+/* ---------- week ---------- */
+.bigline {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 10px
+}
+
+.bigline .n {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -.02em
+}
+
+.bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    margin-top: 10px
+}
+
+.bar>i {
+    display: block;
+    height: 100%;
+    background: var(--work);
+    transition: width .5s
+}
+
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 16px
+}
+
+.day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--faint);
+    font-weight: 500
+}
+
+.day .col {
+    width: 100%;
+    height: 80px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    position: relative;
+    overflow: hidden
+}
+
+.day .col>i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--muted);
+    transition: height .5s
+}
+
+.day.met .col>i {
+    background: var(--work)
+}
+
+.day.off .col {
+    background: repeating-linear-gradient(45deg, var(--surface-2) 0 5px, transparent 5px 10px)
+}
+
+.day.today {
+    color: var(--text)
+}
+
+.day.today .col {
+    border-color: var(--muted)
+}
+
+.day b {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums
+}
+
+/* monthly goal: one card per week; the current week stands out */
+.card.thisweek {
+    border-color: var(--muted)
+}
+
+/* folded week card: dates on the left, the week's total on the right */
+.weekcard .wk-total {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums
+}
+
+.weekcard .days {
+    margin-top: 6px
+}
+
+.day.out {
+    visibility: hidden
+}
+
+/* ---------- schedule ---------- */
+.weekgrid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    align-items: center;
+    margin-top: 12px
+}
+
+.weekgrid .wd {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.weekgrid .wd.today {
+    color: var(--text)
+}
+
+
+.weekgrid select {
+    width: 100%
+}
+
+.planhead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px
+}
+
+.planhead input {
+    flex: 1;
+    min-width: 120px;
+    font-weight: 600
+}
+
+.ed {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0
+}
+
+.ed li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 6px 6px 4px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    margin-bottom: 6px
+}
+
+/* one row: ⠿ · type · name · − min + · ✕ */
+.ed input[type=text] {
+    flex: 1;
+    min-width: 0;
+    border-color: transparent;
+    background: transparent;
+    font-weight: 500;
+    padding: 6px 4px;
+    text-overflow: ellipsis
+}
+
+.ed input[type=text]:focus {
+    border-color: var(--line-2)
+}
+
+/* drag handle + drop indicator */
+.grip {
+    width: 18px;
+    height: 32px;
+    margin: 0 -4px 0 -2px;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    border-radius: 6px
+}
+
+.grip svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    stroke: none
+}
+
+.grip:hover,
+.grip:focus-visible {
+    color: var(--text)
+}
+
+.grip:active {
+    cursor: grabbing
+}
+
+.ed li.dragging {
+    opacity: .35
+}
+
+.ed li.drop-before {
+    box-shadow: 0 -2px 0 var(--work)
+}
+
+.ed li.drop-after {
+    box-shadow: 0 2px 0 var(--work)
+}
+
+.tbtn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 0;
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    background: var(--surface-2)
+}
+
+.tbtn.work {
+    color: var(--work)
+}
+
+.tbtn.brk {
+    color: var(--brk)
+}
+
+.tbtn svg {
+    width: 16px;
+    height: 16px
+}
+
+/* minutes field: [ – | 110 min | + ], styled like the other inputs */
+.step {
+    display: flex;
+    align-items: stretch;
+    height: 32px;
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    overflow: hidden
+}
+
+.step:focus-within {
+    border-color: var(--work)
+}
+
+.step .sb {
+    width: 26px;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    display: grid;
+    place-items: center
+}
+
+.step .sb:hover {
+    background: var(--surface-2);
+    color: var(--text)
+}
+
+.step .sb svg {
+    width: 13px;
+    height: 13px
+}
+
+.step .sv {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 7px 0 4px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    cursor: text
+}
+
+.step input {
+    width: 30px;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield
+}
+
+.step input::-webkit-outer-spin-button,
+.step input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0
+}
+
+.step .sv span {
+    font-size: 12px;
+    color: var(--faint)
+}
+
+.mini {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px
+}
+
+.mini:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface-2)
+}
+
+.mini:disabled {
+    opacity: .3;
+    cursor: default
+}
+
+.mini svg {
+    width: 15px;
+    height: 15px
+}
+
+.sum {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.7
+}
+
+.goal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 13.5px
+}
+
+.goal input[type=number] {
+    width: 72px;
+    text-align: center;
+    font-weight: 600
+}
+
+/* ---------- data ---------- */
+.kv {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0
+}
+
+.kv li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px
+}
+
+.kv li:last-child {
+    border-bottom: 0
+}
+
+.kv b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right
+}
+
+/* ---------- bottom tabs ---------- */
+.nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 12px;
+    z-index: 15;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 12px;
+    width: min(420px, calc(100% - 28px));
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 8px 24px var(--shadow)
+}
+
+.nav button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 7px 4px;
+    border-radius: 9px
+}
+
+.nav button:hover {
+    color: var(--text)
+}
+
+.nav button.on {
+    color: var(--text);
+    background: var(--surface-2)
+}
+
+/* ---------- toast & dialog ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    top: 44px;
+    transform: translate(-50%, -200%);
+    visibility: hidden; /* fully gone when hidden (its bottom edge used to peek out at the top) */
+    transition: transform .3s ease, visibility 0s .3s;
+    z-index: 40;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 10px 30px var(--shadow);
+    font-weight: 500;
+    font-size: 13px;
+    max-width: min(440px, 92vw);
+    display: flex;
+    align-items: center;
+    gap: 9px
+}
+
+.toast.show {
+    transform: translate(-50%, 0);
+    visibility: visible;
+    transition: transform .3s ease
+}
+
+.toast svg {
+    width: 16px;
+    height: 16px;
+    color: var(--work)
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 18px
+}
+
+.modal.show {
+    display: flex
+}
+
+.modal .box {
+    padding: 18px;
+    max-width: 340px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r)
+}
+
+.modal h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600
+}
+
+.modal p {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 13px
+}
+
+/* ---------- task picker (suggestion list) ---------- */
+.picker {
+    position: fixed;
+    z-index: 60;
+    overflow-y: auto;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 16px 40px var(--shadow);
+    animation: pk-in .12s ease-out
+}
+
+@keyframes pk-in {
+    from {
+        opacity: 0;
+        transform: translateY(-3px)
+    }
+}
+
+.pk-head {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--faint);
+    padding: 8px 10px 4px
+}
+
+.pk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer
+}
+
+.pk-row>svg {
+    width: 15px;
+    height: 15px;
+    color: var(--faint)
+}
+
+.pk-row.active {
+    background: var(--line)
+}
+
+.pk-row.current>svg {
+    color: var(--work)
+}
+
+.pk-mid {
+    flex: 1;
+    min-width: 0
+}
+
+.pk-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.pk-name mark {
+    background: none;
+    color: var(--work);
+    font-weight: 700
+}
+
+.pk-sub {
+    font-size: 11.5px;
+    color: var(--faint);
+    margin-top: 1px
+}
+
+.pk-time {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums
+}
+
+.pk-new>svg,
+.pk-new .pk-name {
+    color: var(--work)
+}
+
+.pk-empty {
+    padding: 14px 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center
+}
+
+/* ---------- desktop: title bar ---------- */
+.titlebar,
+.minibar {
+    display: none
+}
+
+body.desktop .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 34px;
+    padding: 0 4px 0 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    -webkit-app-region: drag
+}
+
+.tb-title {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted)
+}
+
+.titlebar button,
+.mb-btn {
+    -webkit-app-region: no-drag;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    width: 34px;
+    height: 28px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center
+}
+
+.titlebar button:hover,
+.mb-btn:hover {
+    background: var(--surface-2);
+    color: var(--text)
+}
+
+.titlebar .tb-close:hover {
+    background: var(--danger);
+    color: #fff
+}
+
+.titlebar svg,
+.mb-btn svg {
+    width: 15px;
+    height: 15px
+}
+
+/* ---------- desktop: floating bar ---------- */
+body.floating,
+html:has(body.floating) {
+    overflow: hidden
+}
+
+body.floating .titlebar,
+body.floating .wrap,
+body.floating .nav,
+body.floating .toast {
+    display: none !important
+}
+
+body.floating .minibar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 64px;
+    padding: 0 6px 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    user-select: none;
+    cursor: default
+}
+
+.mb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: 0 0 8px;
+    background: var(--st, var(--work))
+}
+
+.mb-dot.idle {
+    background: var(--faint)
+}
+
+.mb-mid {
+    flex: 1;
+    min-width: 0;
+    margin: 0 4px 0 8px
+}
+
+.mb-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0
+}
+
+.mb-count {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums
+}
+
+.mb-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.mb-task {
+    -webkit-app-region: no-drag;
+    width: 100%;
+    font-size: 12.5px;
+    padding: 2px 0;
+    border-bottom: 1px dashed transparent !important
+}
+
+.mb-task:hover,
+.mb-task:focus {
+    border-bottom-color: var(--line-2) !important
+}
+
+.mb-btn.primary {
+    background: var(--text);
+    color: var(--bg);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    margin-right: 2px
+}
+
+.mb-btn.primary:hover {
+    background: var(--text);
+    color: var(--bg);
+    opacity: .85
+}
+
+/* the window grows while the task list is open; the list fills the extra space */
+body.floating .picker {
+    left: 6px;
+    right: 6px;
+    top: 70px;
+    bottom: 6px;
+    max-height: none;
+    -webkit-app-region: no-drag
+}
+
+body.floating.drop-up .minibar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0
+}
+
+body.floating.drop-up .picker {
+    top: 6px;
+    bottom: 70px
+}
+
+/* ---------- styled drop-downs (wrap a hidden <select>) ---------- */
+.sel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    padding: 7px 10px;
+    text-align: left;
+    outline: none
+}
+
+.goal .sel {
+    width: auto;
+    min-width: 140px
+}
+
+.sel:hover {
+    border-color: var(--faint)
+}
+
+.sel:focus-visible,
+.sel.open {
+    border-color: var(--work);
+    outline: none
+}
+
+.sel-txt {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.sel .sel-chev {
+    width: 15px;
+    height: 15px;
+    color: var(--faint);
+    transition: transform .15s
+}
+
+.sel.open .sel-chev {
+    transform: rotate(180deg);
+    color: var(--text)
+}
+
+.sel-pop .pk-row {
+    padding: 7px 10px
+}
+
+.sel-pop .pk-row>svg {
+    width: 15px;
+    height: 15px;
+    color: var(--work)
+}
+
+.sel-pop .pk-row.current .pk-name {
+    font-weight: 600
+}
+
+/* date + theme button */
+.datebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 2px 12px
+}
+
+.datebar .date {
+    margin: 0
+}
+
+.themebtn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--faint);
+    display: grid;
+    place-items: center
+}
+
+.themebtn:hover {
+    color: var(--text);
+    border-color: var(--line-2)
+}
+
+.themebtn svg {
+    width: 16px;
+    height: 16px
+}
+
+/* "Ask me first": the question under the timer */
+.askbar {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--brk);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+}
+
+.ask-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px
+}
+
+.ask-txt b {
+    font-size: 14px;
+    font-weight: 600
+}
+
+.ask-txt span {
+    font-size: 12.5px;
+    color: var(--muted)
+}
+
+.ask-btns {
+    display: flex;
+    gap: 8px
+}
+
+.ask-btns .btn {
+    flex: 1;
+    justify-content: center
+}
+
+/* floating bar: the interval's end time never gets cut off (the name shortens instead) */
+.mb-end {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap
+}
+
+.mb-end:not(:empty)::before {
+    content: "·";
+    margin-right: 8px /* same as the gap before it */
+}
+
+.mb-top .mb-label {
+    flex: 0 1 auto
+}
+
+/* Week: each day is a button; days with time logged here can be clicked to delete it */
+button.day {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    cursor: default
+}
+
+button.day.can-edit {
+    cursor: pointer
+}
+
+button.day.can-edit:hover .col {
+    border-color: var(--text)
+}
+
+button.day.can-edit:hover b {
+    color: var(--text)
+}
+
+/* Add / Remove switch in the day dialog */
+.mins-mode {
+    display: flex;
+    margin-bottom: 12px
+}
+
+.mins-mode button {
+    flex: 1
+}
+
+/* minutes field inside a dialog */
+.mins-row {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.mins-left {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 8px 0 16px
+}
+
+/* "Don't ask me again" in dialogs */
+.dontask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    margin: -6px 0 16px;
+    cursor: pointer
+}
+
+.kv li .btn {
+    padding: 4px 10px;
+    font-size: 12px
+}
+
+/* ---------- desktop: edge tab (floating bar tucked against a screen edge) ---------- */
+.edgetab {
+    display: none
+}
+
+body.edge,
+html:has(body.edge) {
+    overflow: hidden
+}
+
+body.edge .titlebar,
+body.edge .wrap,
+body.edge .nav,
+body.edge .toast,
+body.edge .minibar {
+    display: none !important
+}
+
+body.edge .edgetab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 100vh;
+    padding: 0 10px;
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    user-select: none;
+    cursor: pointer
+}
+
+/* only the corners away from the screen edge are rounded; the arrow points to where the bar opens */
+body.edge[data-side=right] .edgetab {border-right: 0; border-radius: 8px 0 0 8px}
+body.edge[data-side=left] .edgetab {border-left: 0; border-radius: 0 8px 8px 0; flex-direction: row-reverse}
+body.edge[data-side=top] .edgetab {border-top: 0; border-radius: 0 0 8px 8px}
+
+.et-count {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap
+}
+
+/* smooth: the bar and the tab fade in when they appear; the tab glows green right after docking */
+body.floating .minibar,
+body.edge .edgetab {
+    animation: fade-in .2s ease-out
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0
+    }
+}
+
+body.edge .edgetab.just-docked {
+    animation: fade-in .2s ease-out, docked 1.1s ease-out
+}
+
+@keyframes docked {
+    0%, 40% {
+        border-color: var(--work);
+        box-shadow: inset 0 0 0 1px var(--work), 0 0 14px rgba(62, 207, 142, .45)
+    }
+}
+
+/* while dragging the floating bar against an edge, it looks exactly like the tab it will become */
+body.floating.preview-tab .minibar {
+    height: 100vh;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 10px
+}
+
+body.floating.preview-tab .mb-label,
+body.floating.preview-tab .mb-end,
+body.floating.preview-tab .mb-task,
+body.floating.preview-tab .mb-btn {
+    display: none
+}
+
+body.floating.preview-tab .mb-mid {
+    flex: 0 0 auto;
+    margin: 0
+}
+
+body.floating.preview-tab .mb-count {
+    font-size: 14px
+}
+
+body.preview-tab[data-side=right] .minibar {border-right: 0; border-radius: 8px 0 0 8px}
+body.preview-tab[data-side=left] .minibar {border-left: 0; border-radius: 0 8px 8px 0; flex-direction: row-reverse}
+body.preview-tab[data-side=top] .minibar {border-top: 0; border-radius: 0 0 8px 8px}
+
+/* stand / sit line under the interval name */
+.pose {
+    display: block;
+    margin: 4px auto 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    color: var(--st, var(--muted));
+    font-weight: 600;
+    cursor: pointer;
+}
+.pose:hover { color: inherit; }
+
+/* settings rows: label left, control right, thin line between */
+.set {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px
+}
+.title + .set { margin-top: 8px; border-top: 0 }
+.set .r, .r { display: inline-flex; align-items: center; gap: 8px }
+.set input[type=number] { width: 60px; text-align: center; font-weight: 600 }
+.r.small { font-size: 12.5px }
+.set .sel, .r .sel { width: auto; min-width: 0; flex: 0 0 auto }
+.set > span:first-child { white-space: nowrap }
+
+/* Timer card: option rows with a title + one-line description, a toggle switch, minute chips */
+.opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line)
+}
+.title + .opt { margin-top: 6px; border-top: 0; padding-top: 10px }
+.opt-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.opt-txt b { font-size: 14px; font-weight: 600 }
+.opt-txt small { font-size: 12px; color: var(--faint) }
+.opt .sel { width: auto; min-width: 0; flex: 0 0 auto }
+
+.switch { position: relative; flex: 0 0 auto; width: 38px; height: 22px; cursor: pointer }
+.switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+.switch i { position: absolute; inset: 0; border-radius: 999px; background: var(--line-2); transition: background .2s }
+.switch i::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .2s
+}
+.switch input:checked + i { background: var(--work) }
+.switch input:checked + i::after { transform: translateX(16px) }
+.switch input:focus-visible + i { outline: 2px solid var(--work); outline-offset: 2px }
+
+.pose-times { display: flex; gap: 8px; padding: 0 0 4px }
+.chip {
+    flex: 1; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; cursor: text;
+    font-size: 12.5px; color: var(--faint)
+}
+.chip:focus-within { border-color: var(--work) }
+.chip span:first-child { flex: 1; color: var(--muted); font-weight: 500 }
+.chip input[type=number] {
+    width: 42px; border: 0 !important; background: transparent !important; padding: 0 3px 0 0 !important; /* room for the cursor at the end */ box-shadow: none !important;
+    font-size: 15px; font-weight: 600; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield
+}
+.chip input::-webkit-outer-spin-button, .chip input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0 }
+
+/* Automatic work week: a switch per day */
+.weekgrid .switch { justify-self: end; margin: 7px 0 }
+.weekgrid .wd.off { color: var(--faint) }
+
+/* status color swatches */
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 0 4px }
+.sw {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+    font-size: 12px; color: var(--muted)
+}
+.sw:hover { border-color: var(--line-2) }
+.sw input[type=color] {
+    -webkit-appearance: none; appearance: none; width: 26px; height: 26px; padding: 0; border: 0;
+    border-radius: 50%; background: none; cursor: pointer; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-2)
+}
+.sw input[type=color]::-webkit-color-swatch-wrapper { padding: 0 }
+.sw input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50% }

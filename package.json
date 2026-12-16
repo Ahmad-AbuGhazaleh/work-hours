@@ -1,7 +1,7 @@
 {
   "name": "work-hours",
   "productName": "Work Hours",
-  "version": "1.0.16",
+  "version": "1.0.15",
   "private": true,
   "description": "A desktop work timer: plans your day in work and break intervals, tracks hours toward a weekly or monthly goal, and docks to the screen edge.",
   "author": "Ahmad Abu Ghazaleh",
